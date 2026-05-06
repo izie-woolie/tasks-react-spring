@@ -5,6 +5,9 @@ import App from "./App";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    {/* Dark Mode */}
+    <div className="dark text-foreground bg-background min-h-screen min-w-screen flex justify-center items-center">
+      <App />
+    </div>
   </StrictMode>,
 );
