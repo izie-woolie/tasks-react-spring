@@ -1,11 +1,21 @@
 import { Button, Card, Label, ProgressBar } from "@heroui/react";
 import { List, Plus } from "lucide-react";
+import { useNavigate } from "react-router";
 
 export default function TaskListsScreen() {
+  const navigateTo = useNavigate();
+
+  const handleCreateTaskList = () => {
+    navigateTo("/new-task-list");
+  };
   return (
     <div className="p-4 max-w-sm w-full">
       <h1 className="text-2xl font-bold mb-4 pr-2">My Task Lists</h1>
-      <Button className="w-full mb-8" aria-label="Create New Task List">
+      <Button
+        onPress={handleCreateTaskList}
+        className="w-full mb-8"
+        aria-label="Create New Task List"
+      >
         <Plus />
         Create New Task List
       </Button>
