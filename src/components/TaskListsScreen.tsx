@@ -7,7 +7,7 @@ import {
   Spinner,
 } from "@heroui/react";
 import { List, Plus } from "lucide-react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useTaskLists } from "../hooks/useTaskLists";
 
 export default function TaskListsScreen() {
@@ -32,39 +32,45 @@ export default function TaskListsScreen() {
       {isPending && <Spinner />}
       {error && <ErrorMessage>{error.message}</ErrorMessage>}
       {taskLists?.map((list) => (
-        <Card
-          key={list.id}
-          className="mb-4 w-full"
-          role="button"
-          aria-label={`Select task list: ${list.title}`}
-        >
-          <Card.Content>
-            <div className="flex items-center">
-              <List size={20} className="mr-2 opacity-40" aria-hidden="true" />
-              <h2 className="text-lg font-semibold">{list.title}</h2>
-            </div>
-            <p className="text-sm text-gray-500">{list.count} tasks</p>
-            <ProgressBar
-              value={
-                (Number.isFinite(Number(list.progress))
-                  ? Number(list.progress)
-                  : 0) * 100
-              }
-              className="mt-2"
-              aria-label={`Progress for ${list.title}: ${
-                (Number.isFinite(Number(list.progress))
-                  ? Number(list.progress)
-                  : 0) * 100
-              }%`}
-            >
-              <Label>Progress</Label>
-              <ProgressBar.Output />
-              <ProgressBar.Track>
-                <ProgressBar.Fill />
-              </ProgressBar.Track>
-            </ProgressBar>
-          </Card.Content>
-        </Card>
+        <Link to={`/task-lists/${list.id}`}>
+          <Card
+            key={list.id}
+            className="mb-4 w-full"
+            role="button"
+            aria-label={`Select task list: ${list.title}`}
+          >
+            <Card.Content>
+              <div className="flex items-center">
+                <List
+                  size={20}
+                  className="mr-2 opacity-40"
+                  aria-hidden="true"
+                />
+                <h2 className="text-lg font-semibold">{list.title}</h2>
+              </div>
+              <p className="text-sm text-gray-500">{list.count} tasks</p>
+              <ProgressBar
+                value={
+                  (Number.isFinite(Number(list.progress))
+                    ? Number(list.progress)
+                    : 0) * 100
+                }
+                className="mt-2"
+                aria-label={`Progress for ${list.title}: ${
+                  (Number.isFinite(Number(list.progress))
+                    ? Number(list.progress)
+                    : 0) * 100
+                }%`}
+              >
+                <Label>Progress</Label>
+                <ProgressBar.Output />
+                <ProgressBar.Track>
+                  <ProgressBar.Fill />
+                </ProgressBar.Track>
+              </ProgressBar>
+            </Card.Content>
+          </Card>
+        </Link>
       ))}
     </div>
   );
