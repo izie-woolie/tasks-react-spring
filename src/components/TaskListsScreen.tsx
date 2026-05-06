@@ -1,10 +1,12 @@
 import { Button, Card, Label, ProgressBar } from "@heroui/react";
+import { List, Plus } from "lucide-react";
 
-export default function Test() {
+export default function TaskListsScreen() {
   return (
     <div className="p-4 max-w-sm w-full">
       <h1 className="text-2xl font-bold mb-4 pr-2">My Task Lists</h1>
       <Button className="w-full mb-8" aria-label="Create New Task List">
+        <Plus />
         Create New Task List
       </Button>
 
@@ -15,7 +17,7 @@ export default function Test() {
       >
         <Card.Content>
           <div className="flex items-center">
-            <p>symbol</p>
+            <List size={20} className="mr-2 opacity-40" aria-hidden="true" />
             <h2 className="text-lg font-semibold">title</h2>
           </div>
           <p className="text-sm text-gray-500">3 tasks</p>

@@ -1,12 +1,12 @@
 import { BrowserRouter, Route, Routes } from "react-router";
-import Test from "./components/TaskLists";
+import TaskListsScreen from "./components/TaskListsScreen";
 
 export default function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Test />} />
-        <Route path="/new-task-list" element={<Test />} />
+        <Route path="/" element={<TaskListsScreen />} />
+        <Route path="/new-task-list" element={<TaskListsScreen />} />
       </Routes>
     </BrowserRouter>
   );
