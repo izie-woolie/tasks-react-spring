@@ -1,7 +1,7 @@
 import { Button, Checkbox, Label, ProgressBar, Table } from "@heroui/react";
 import { ArrowLeft, Edit, Minus, Plus, Trash } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
-import { useTaskList } from "../hooks/useTaskLists";
+import { useDeleteTaskList, useTaskList } from "../hooks/useTaskLists";
 import { useTasks, useUpdateTask } from "../hooks/useTasks";
 import { TaskStatus } from "../domain/TaskStatus";
 import type Task from "../domain/Task";
@@ -19,6 +19,7 @@ export default function TaskListScreen() {
     listId ?? "",
   );
 
+  const deleteTaskList = useDeleteTaskList();
   const updateTask = useUpdateTask(listId ?? "");
 
   const toggleStatus = (task: Task) => {
@@ -32,6 +33,12 @@ export default function TaskListScreen() {
             : TaskStatus.CLOSED,
       },
     });
+  };
+
+  const handleDeleteTaskList = async () => {
+    if (!listId) return;
+    await deleteTaskList.mutateAsync(listId);
+    navigateTo("/");
   };
 
   const formattedDate = (date: Date) => {
@@ -149,8 +156,7 @@ export default function TaskListScreen() {
       <div className="flex justify-end">
         <Button
           className="bg-danger"
-          onPress={() => console.log("Implement later")}
-          // isPending=
+          onPress={handleDeleteTaskList}
           aria-label="Delete current task list"
         >
           <Minus size={20} />
