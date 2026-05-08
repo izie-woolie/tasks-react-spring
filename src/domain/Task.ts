@@ -1,4 +1,5 @@
 import type { TaskStatus } from "./TaskStatus";
+import type { TaskPriority } from "./TaskPriority";
 
 export default interface Task {
   id: string | undefined;
