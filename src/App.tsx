@@ -22,6 +22,10 @@ export default function App() {
           path="/task-lists/:listId/new-task"
           element={<CreateUpdateTaskScreen />}
         />
+        <Route
+          path="/task-lists/:listId/edit-task/:taskId"
+          element={<CreateUpdateTaskScreen />}
+        />
       </Routes>
     </BrowserRouter>
   );

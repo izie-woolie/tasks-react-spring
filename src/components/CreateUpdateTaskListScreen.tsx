@@ -1,4 +1,4 @@
-import { Button, Card, Input, Label, TextArea } from "@heroui/react";
+import { Button, Card, Input, Label, Skeleton, TextArea } from "@heroui/react";
 import { ArrowLeft } from "lucide-react";
 import type React from "react";
 import { useEffect, useState } from "react";
@@ -76,7 +76,9 @@ export default function CreateUpdateTaskListScreen() {
 
   const isPending = createTaskList.isPending || updateTaskList.isPending;
 
-  return (
+  return isPending ? (
+    <Skeleton className="h-32 rounded-lg" />
+  ) : (
     <div className="p-6 max-w-md mx-auto">
       <div className="flex items-center gap-3 mb-6">
         <Button onPress={() => navigateTo("/")} aria-label="Go back">

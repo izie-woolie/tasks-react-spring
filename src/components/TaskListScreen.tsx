@@ -1,4 +1,11 @@
-import { Button, Checkbox, Label, ProgressBar, Table } from "@heroui/react";
+import {
+  Button,
+  Checkbox,
+  Label,
+  ProgressBar,
+  Skeleton,
+  Table,
+} from "@heroui/react";
 import { ArrowLeft, Edit, Minus, Plus, Trash } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { useDeleteTaskList, useTaskList } from "../hooks/useTaskLists";
@@ -18,6 +25,8 @@ export default function TaskListScreen() {
   const { data: tasks = [], isPending: isLoadingTasks } = useTasks(
     listId ?? "",
   );
+
+  const isLoadingPending = isLoadingList || isLoadingTasks;
 
   const deleteTaskList = useDeleteTaskList();
   const updateTask = useUpdateTask(listId ?? "");
@@ -63,6 +72,7 @@ export default function TaskListScreen() {
   return (
     <div className="p-4 max-w-4xl mx-auto">
       <div className="flex w-full items-center justify-between mb-6">
+        {isLoadingPending && <Skeleton className="h-32 rounded-lg" />}
         <Button
           isIconOnly
           aria-label="Go back to task lists"
@@ -103,6 +113,7 @@ export default function TaskListScreen() {
       >
         <Plus className="h-4 w-4" /> Add Task
       </Button>
+
       <Table className="mb-4">
         <Table.ScrollContainer>
           <Table.Content aria-label="Tasks list">
@@ -114,42 +125,54 @@ export default function TaskListScreen() {
               <Table.Column isRowHeader>Actions</Table.Column>
             </Table.Header>
             <Table.Body items={tasks} renderEmptyState={() => ""}>
-              {(task) => (
-                <Table.Row id={task.id}>
-                  <Table.Cell>
-                    <Checkbox
-                      id="completed-selection"
-                      isSelected={task.status == TaskStatus.CLOSED}
-                      onChange={() => toggleStatus(task)}
-                    >
-                      <Checkbox.Control className="size-5 bg-gray-500">
-                        <Checkbox.Indicator />
-                      </Checkbox.Control>
-                    </Checkbox>
-                  </Table.Cell>
-                  <Table.Cell>{task.title}</Table.Cell>
-                  <Table.Cell>
-                    {task.priority[0] + task.priority.slice(1).toLowerCase()}
-                  </Table.Cell>
-                  <Table.Cell>{formattedDate(task.dueDate!)}</Table.Cell>
-                  <Table.Cell>
-                    <div className="flex gap-2">
-                      <Button isIconOnly aria-label={`Delete ${task.title}`}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-
-                      <Button
-                        className="bg-danger"
-                        isIconOnly
-                        aria-label={`Delete ${task.title}`}
-                        onPress={() => deleteTask.mutate(task.id!)}
+              {(task) =>
+                isLoadingPending ? (
+                  <Skeleton className="h-32 rounded-lg" />
+                ) : (
+                  <Table.Row id={task.id}>
+                    <Table.Cell>
+                      <Checkbox
+                        id="completed-selection"
+                        isSelected={task.status == TaskStatus.CLOSED}
+                        onChange={() => toggleStatus(task)}
                       >
-                        <Trash className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </Table.Cell>
-                </Table.Row>
-              )}
+                        <Checkbox.Control className="size-5 bg-gray-500">
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox>
+                    </Table.Cell>
+                    <Table.Cell>{task.title}</Table.Cell>
+                    <Table.Cell>
+                      {task.priority[0] + task.priority.slice(1).toLowerCase()}
+                    </Table.Cell>
+                    <Table.Cell>{formattedDate(task.dueDate!)}</Table.Cell>
+                    <Table.Cell>
+                      <div className="flex gap-2">
+                        <Button
+                          isIconOnly
+                          aria-label={`Delete ${task.title}`}
+                          onPress={() =>
+                            navigateTo(
+                              `/task-lists/${listId}/edit-task/${task.id}`,
+                            )
+                          }
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+
+                        <Button
+                          className="bg-danger"
+                          isIconOnly
+                          aria-label={`Delete ${task.title}`}
+                          onPress={() => deleteTask.mutate(task.id!)}
+                        >
+                          <Trash className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </Table.Cell>
+                  </Table.Row>
+                )
+              }
             </Table.Body>
           </Table.Content>
         </Table.ScrollContainer>

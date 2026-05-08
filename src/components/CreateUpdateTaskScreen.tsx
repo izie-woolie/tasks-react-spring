@@ -143,7 +143,16 @@ export default function CreateUpdateTaskScreen() {
         <div className="flex flex-col gap-1.5">
           <DatePicker
             value={
-              dueDate ? parseDate(dueDate.toISOString().split("T")[0]) : null
+              dueDate
+                ? parseDate(
+                    `${dueDate.getFullYear()}-${String(
+                      dueDate.getMonth() + 1,
+                    ).padStart(2, "0")}-${String(dueDate.getDate()).padStart(
+                      2,
+                      "0",
+                    )}`,
+                  )
+                : null
             }
             onChange={(newDate: CalendarDate | null) =>
               setDueDate(

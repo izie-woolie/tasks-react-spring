@@ -4,7 +4,7 @@ import {
   ErrorMessage,
   Label,
   ProgressBar,
-  Spinner,
+  Skeleton,
 } from "@heroui/react";
 import { List, Plus } from "lucide-react";
 import { Link, useNavigate } from "react-router";
@@ -29,7 +29,7 @@ export default function TaskListsScreen() {
         <Plus />
         Create New Task List
       </Button>
-      {isPending && <Spinner />}
+      {isPending && <Skeleton className="h-32 rounded-lg" />}
       {error && <ErrorMessage>{error.message}</ErrorMessage>}
       {taskLists?.map((list) => (
         <Link to={`/task-lists/${list.id}`}>
