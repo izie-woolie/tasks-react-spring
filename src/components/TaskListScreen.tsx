@@ -2,7 +2,7 @@ import { Button, Checkbox, Label, ProgressBar, Table } from "@heroui/react";
 import { ArrowLeft, Edit, Minus, Plus, Trash } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { useDeleteTaskList, useTaskList } from "../hooks/useTaskLists";
-import { useTasks, useUpdateTask } from "../hooks/useTasks";
+import { useDeleteTask, useTasks, useUpdateTask } from "../hooks/useTasks";
 import { TaskStatus } from "../domain/TaskStatus";
 import type Task from "../domain/Task";
 import { useMemo } from "react";
@@ -21,6 +21,7 @@ export default function TaskListScreen() {
 
   const deleteTaskList = useDeleteTaskList();
   const updateTask = useUpdateTask(listId ?? "");
+  const deleteTask = useDeleteTask(listId ?? "");
 
   const toggleStatus = (task: Task) => {
     updateTask.mutate({
@@ -141,6 +142,7 @@ export default function TaskListScreen() {
                         className="bg-danger"
                         isIconOnly
                         aria-label={`Delete ${task.title}`}
+                        onPress={() => deleteTask.mutate(task.id!)}
                       >
                         <Trash className="h-4 w-4" />
                       </Button>
