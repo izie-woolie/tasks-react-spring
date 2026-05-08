@@ -76,7 +76,7 @@ export default function TaskListScreen() {
 
         <Button
           aria-label="Edit task list"
-          onPress={() => console.log("Implement later")}
+          onPress={() => navigateTo(`/edit-task-list/${listId}`)}
           isIconOnly
         >
           <Edit className="h-4 w-4" />

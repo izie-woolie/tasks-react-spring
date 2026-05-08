@@ -12,6 +12,11 @@ export default function App() {
 
         <Route path="/new-task-list" element={<CreateUpdateTaskListScreen />} />
 
+        <Route
+          path="/edit-task-list/:listId"
+          element={<CreateUpdateTaskListScreen />}
+        />
+
         <Route path="/task-lists/:listId" element={<TaskListScreen />} />
         <Route
           path="/task-lists/:listId/new-task"
