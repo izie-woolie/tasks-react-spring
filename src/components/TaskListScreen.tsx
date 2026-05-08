@@ -1,32 +1,71 @@
-import {
-  Button,
-  ProgressBar,
-  Table,
-  TableBody,
-  TableColumn,
-  TableHeader,
-} from "@heroui/react";
-import { ArrowLeft, Edit, Minus, Plus } from "lucide-react";
+import { Button, Checkbox, Label, ProgressBar, Table } from "@heroui/react";
+import { ArrowLeft, Edit, Minus, Plus, Trash } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { useTaskList } from "../hooks/useTaskLists";
+import { useTasks, useUpdateTask } from "../hooks/useTasks";
+import { TaskStatus } from "../domain/TaskStatus";
+import type Task from "../domain/Task";
+import { useMemo } from "react";
 
 export default function TaskListScreen() {
   const { listId } = useParams();
-  const navigate = useNavigate();
+  const navigateTo = useNavigate();
 
-  const { data: taskList } = useTaskList(listId ?? "");
+  const { data: taskList, isPending: isLoadingList } = useTaskList(
+    listId ?? "",
+  );
+
+  const { data: tasks = [], isPending: isLoadingTasks } = useTasks(
+    listId ?? "",
+  );
+
+  const updateTask = useUpdateTask(listId ?? "");
+
+  const toggleStatus = (task: Task) => {
+    updateTask.mutate({
+      taskId: task.id!,
+      data: {
+        ...task,
+        status:
+          task.status === TaskStatus.CLOSED
+            ? TaskStatus.OPEN
+            : TaskStatus.CLOSED,
+      },
+    });
+  };
+
+  const formattedDate = (date: Date) => {
+    const formatted = new Intl.DateTimeFormat("en-US", {
+      day: "numeric",
+      month: "numeric",
+      year: "numeric",
+    }).format(new Date(date));
+
+    return formatted;
+  };
+
+  const completionPercentage = useMemo(() => {
+    if (!tasks.length) return 0;
+    const closedCount = tasks.filter(
+      (t) => t.status === TaskStatus.CLOSED,
+    ).length;
+    return (closedCount / tasks.length) * 100;
+  }, [tasks]);
+
   return (
     <div className="p-4 max-w-4xl mx-auto">
       <div className="flex w-full items-center justify-between mb-6">
         <Button
           isIconOnly
           aria-label="Go back to task lists"
-          onPress={() => navigate("/")}
+          onPress={() => navigateTo("/")}
         >
           <ArrowLeft className="h-4 w-4" />
         </Button>
 
-        <h1 className="text-2xl font-medium mx-4">Unknown Task List</h1>
+        <h1 className="text-2xl font-medium mx-4">
+          {taskList?.title ?? "Unknown task list"}
+        </h1>
 
         <Button
           aria-label="Edit task list"
@@ -38,31 +77,75 @@ export default function TaskListScreen() {
       </div>
 
       <ProgressBar
-        value={60}
-        className="mb-4 bg-blue-500"
+        value={completionPercentage}
+        className="mb-4"
         aria-label="Task completion progress"
-      />
+      >
+        <Label>Progress</Label>
+        <ProgressBar.Output />
+        <ProgressBar.Track>
+          <ProgressBar.Fill />
+        </ProgressBar.Track>
+      </ProgressBar>
+
       <Button
-        onPress={() => navigate(`/task-lists/${listId}/new-task`)}
+        onPress={() => navigateTo(`/task-lists/${listId}/new-task`)}
         aria-label="Add new task"
         className="mb-4 w-full"
       >
         <Plus className="h-4 w-4" /> Add Task
       </Button>
-      {/* <div className="border rounded-lg overflow-hidden">
-        <Table className="w-full" aria-label="Tasks list">
-          <TableHeader>
-            <TableColumn>Completed</TableColumn>
-            <TableColumn>Title</TableColumn>
-            <TableColumn>Priority</TableColumn>
-            <TableColumn>Due Date</TableColumn>
-            <TableColumn>Actions</TableColumn>
-          </TableHeader>
-          <TableBody
-            renderEmptyState={() => <div>"No tasks yet - add one above"</div>}
-          ></TableBody>
-        </Table>
-      </div> */}
+      <Table className="mb-4">
+        <Table.ScrollContainer>
+          <Table.Content aria-label="Tasks list">
+            <Table.Header>
+              <Table.Column isRowHeader>Completed</Table.Column>
+              <Table.Column isRowHeader>Title</Table.Column>
+              <Table.Column isRowHeader>Priority</Table.Column>
+              <Table.Column isRowHeader>Due Date</Table.Column>
+              <Table.Column isRowHeader>Actions</Table.Column>
+            </Table.Header>
+            <Table.Body items={tasks} renderEmptyState={() => ""}>
+              {(task) => (
+                <Table.Row id={task.id}>
+                  <Table.Cell>
+                    <Checkbox
+                      id="completed-selection"
+                      isSelected={task.status == TaskStatus.CLOSED}
+                      onChange={() => toggleStatus(task)}
+                    >
+                      <Checkbox.Control className="size-5 bg-gray-500">
+                        <Checkbox.Indicator />
+                      </Checkbox.Control>
+                    </Checkbox>
+                  </Table.Cell>
+                  <Table.Cell>{task.title}</Table.Cell>
+                  <Table.Cell>
+                    {task.priority[0] + task.priority.slice(1).toLowerCase()}
+                  </Table.Cell>
+                  <Table.Cell>{formattedDate(task.dueDate!)}</Table.Cell>
+                  <Table.Cell>
+                    <div className="flex gap-2">
+                      <Button isIconOnly aria-label={`Delete ${task.title}`}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+
+                      <Button
+                        className="bg-danger"
+                        isIconOnly
+                        aria-label={`Delete ${task.title}`}
+                      >
+                        <Trash className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </Table.Cell>
+                </Table.Row>
+              )}
+            </Table.Body>
+          </Table.Content>
+        </Table.ScrollContainer>
+      </Table>
+
       <div className="flex justify-end">
         <Button
           className="bg-danger"
